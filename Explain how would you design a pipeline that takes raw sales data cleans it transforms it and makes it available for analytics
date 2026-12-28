@@ -1,0 +1,52 @@
+To design a reliable, scalable sales analytics pipeline, the industry-standard approach is an ELT pipeline organized using the Medallion Architecture (Bronze → Silver → Gold). 
+This keeps raw data intact for auditing while progressively cleaning and modeling it for fast BI queries.
+
+1. Ingestion (Source → Bronze Layer)
+Sources: Operational databases (e.g., PostgreSQL orders table), payment gateways (Stripe API), or flat files (CSV/JSON) from POS systems.
+
+Extraction Strategy: Use incremental loading (pulling only new or updated rows using an updated_at timestamp or Change Data Capture) rather than full-table reloads, which saves compute and prevents slowing down the production database.
+
+Storage (Bronze): Land the raw data untouched in cloud object storage (AWS S3 / GCS) or a raw schema in a cloud data warehouse (Snowflake / BigQuery). Keep it append-only so you can always reprocess historical data if downstream logic changes.
+
+2. Cleaning & Validation (Bronze → Silver Layer)
+Transform raw data into a clean, trustworthy state using SQL (via dbt) or Apache Spark:
+
+Deduplication: Remove duplicate order events (e.g., using ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1).
+
+Type Casting & Standardization: Cast string prices to DECIMAL, convert all timestamps to UTC, and standardize currencies (e.g., converting to USD using a daily exchange-rate table).
+
+Null Handling: Use COALESCE for optional fields (e.g., COALESCE(discount, 0)) and filter or quarantine corrupt rows missing critical keys like order_id or order_date.
+
+Automated Data Quality Checks: Run assertions before promoting data to Silver:
+
+order_id is unique and not null.
+
+quantity is greater than 0 and total_amount is greater than or equal to 0.
+
+Every customer_id exists in the customers table (referential integrity).
+
+If critical checks fail, halt the pipeline or route bad rows to a quarantine table and alert the team.
+
+3. Transformation & Data Modeling (Silver → Gold Layer)
+Shape the clean data into analytics-ready tables using a Star Schema:
+
+Fact Table (fact_sales): One row per line item or order, containing measurable metrics (gross_amount, discount, net_revenue, quantity) and foreign keys (customer_id, product_id, date_id).
+
+Dimension Tables (dim_customers, dim_products, dim_date): Descriptive attributes used for filtering and grouping (e.g., region, product category, fiscal quarter).
+
+Business Logic & Aggregations: Exclude internal test orders, handle refunds/returns consistently, and create pre-aggregated summary tables (like daily_revenue_by_region) so dashboards load in seconds.
+
+4. Serving & Analytics
+Performance Optimization: Partition fact_sales by order_date (so queries for "last 30 days" only scan 30 days of data) and cluster by frequently filtered columns like region or product_category.
+
+Governance & Security: Apply Role-Based Access Control (RBAC) and mask or exclude PII (like customer emails and phone numbers) from the analytics layer.
+
+Consumption: Connect BI tools (Tableau, Power BI, Looker) directly to the Gold layer.
+
+5. Orchestration, Reliability & Monitoring
+Orchestration: Use Apache Airflow, Prefect, or Dagster to schedule the pipeline (e.g., hourly or daily) and enforce task dependencies (Ingest → Clean → Validate → Model → Refresh Dashboard).
+
+Idempotency: Design every step so that re-running a failed job for the same date produces the exact same result without duplicating rows (e.g., using MERGE / upsert or overwriting a specific date partition).
+
+Monitoring: Set up Slack/PagerDuty alerts for job failures, SLA misses (data not fresh by 8 AM), and volume anomalies (e.g., row count drops by more than 50% compared to the 7-day average).
+
