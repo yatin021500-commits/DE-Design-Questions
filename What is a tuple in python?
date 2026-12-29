@@ -1,0 +1,31 @@
+A tuple in Python is an ordered, immutable (unchangeable) collection of items, written with parentheses ().
+
+Think of it as a read-only version of a list.
+
+Key Characteristics
+Ordered: Items stay in the order you define them and are accessed by index (starting at 0).
+
+Immutable: Once a tuple is created, you cannot change, add, or remove its elements.
+
+Allows duplicates & mixed types: Like lists, tuples can hold repeated values and different data types together.
+
+Hashable: Because they can't change, tuples (containing immutable elements) can be used as keys in a dictionary—lists
+cannot.
+
+# Creating a tuple
+point = (10, 20)
+mixed = ("Alice", 25, True)
+
+# Single-item tuple (MUST include a trailing comma)
+single = (5,)       # This is a tuple
+not_a_tuple = (5)   # This is just an int
+
+# Accessing by index and slicing
+print(point[0])     # 10
+print(mixed[0:2])   # ("Alice", 25)
+
+# Tuple unpacking
+x, y = point        # x = 10, y = 20
+
+# Trying to modify raises a TypeError
+# point[0] = 99     # Error: 'tuple' object does not support item assignment
