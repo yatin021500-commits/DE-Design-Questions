@@ -1,0 +1,35 @@
+In Python, mutable objects can be changed in place after they are created, 
+while immutable objects cannot—any "modification" actually creates a brand-new object in memory.
+
+Common Python TypesMutable (Can change in place)
+Immutable (Cannot change in place) :- int, float, bool,str,tuple,frozenset,bytes
+Mutable (Can change in place) :- list,dict,set,Custom objects (by default)
+
+How They Behave in Memory
+You can see the difference using Python's built-in id() function, which shows an object's memory address:
+# IMMUTABLE (str) — modifying creates a new object
+s = "hello"
+print(id(s))   # e.g., 1402348201
+
+s += " world"  # Creates a brand-new string object
+print(id(s))   # e.g., 1402399912 (different address)
+
+# MUTABLE (list) — modifying updates the same object
+nums = [1, 2, 3]
+print(id(nums))  # e.g., 1402351104
+
+nums.append(4)   # Modifies the existing list in place
+print(id(nums))  # e.g., 1402351104 (same address)
+
+Why It Matters (The #1 Gotcha)
+Because mutable objects are modified in place, two variables pointing to the same mutable object
+will both see any changes:
+a = [1, 2, 3]
+b = a          # b points to the exact same list, NOT a copy
+b.append(4)
+
+print(a)       # [1, 2, 3, 4] — 'a' changed too!
+
+With immutable objects like integers or strings, this never happens because
+reassigning b simply points b to a new object without touching a.
+
