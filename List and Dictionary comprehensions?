@@ -1,0 +1,39 @@
+Comprehensions are a concise, Pythonic way to create a new list or dictionary in a single line, replacing multi-line for loops.
+
+1. List Comprehension
+Syntax: [expression for item in iterable if condition]
+# Standard for loop
+squares = []
+for x in range(5):
+    squares.append(x * x)
+
+# List comprehension (exact same result)
+squares = [x * x for x in range(5)]  # [0, 1, 4, 9, 16]
+
+With filtering (if):
+# Only keep even numbers
+evens = [x for x in range(10) if x % 2 == 0]  # [0, 2, 4, 6, 8]
+
+With if / else (goes before the for):
+labels = ["even" if x % 2 == 0 else "odd" for x in range(4)]
+# ['even', 'odd', 'even', 'odd']
+
+2. Dictionary Comprehension
+Syntax: {key_expr: value_expr for item in iterable if condition}
+# Create a dict mapping numbers to their squares
+square_map = {x: x * x for x in range(4)}
+# {0: 0, 1: 1, 2: 4, 3: 9}
+
+Filtering or transforming an existing dictionary:
+prices = {"apple": 1.2, "banana": 0.5, "cherry": 2.5}
+
+# Keep only items costing more than $1
+expensive = {k: v for k, v in prices.items() if v > 1.0}
+# {'apple': 1.2, 'cherry': 2.5}
+
+# Swap keys and values
+swapped = {v: k for k, v in prices.items()}
+# {1.2: 'apple', 0.5: 'banana', 2.5: 'cherry'}
+
+Rule of thumb: Comprehensions are faster and cleaner for simple transformations, but if you need
+nested loops or complex logic, a regular for loop is easier to read.
