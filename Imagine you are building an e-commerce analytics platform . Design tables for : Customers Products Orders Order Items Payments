@@ -1,0 +1,109 @@
+# E-Commerce Analytics Platform — Data Warehouse Schema Design
+
+A **Star Schema** data model designed for an OLAP e-commerce analytics platform. 
+It separates descriptive **Dimension Tables** from measurable **Fact Tables**, 
+uses **Surrogate Keys** for SCD Type 2 historical tracking, and enforces strict **Grain** boundaries to prevent double-counting.
+
+---
+
+## Entity-Relationship Diagram
+
+```mermaid
+erDiagram
+    dim_customer ||--o{ fact_orders : "places"
+    dim_customer ||--o{ fact_order_items : "buys"
+    dim_customer ||--o{ fact_payments : "pays"
+    dim_product ||--o{ fact_order_items : "included_in"
+    dim_date ||--o{ fact_orders : "order_date"
+    dim_date ||--o{ fact_order_items : "order_date"
+    dim_date ||--o{ fact_payments : "payment_date"
+    fact_orders ||--o{ fact_order_items : "contains"
+    fact_orders ||--o{ fact_payments : "settled_by"
+
+    dim_customer {
+        bigint customer_sk PK
+        varchar customer_id
+        varchar full_name
+        varchar city
+        varchar state
+        varchar country
+        varchar loyalty_tier
+        date effective_from
+        date effective_to
+        boolean is_current
+    }
+
+    dim_product {
+        bigint product_sk PK
+        varchar product_id
+        varchar product_name
+        varchar category
+        varchar sub_category
+        varchar brand
+        decimal list_price
+        date effective_from
+        date effective_to
+        boolean is_current
+    }
+
+    dim_date {
+        int date_sk PK
+        date full_date
+        int day_of_week
+        int month
+        int quarter
+        int year
+        boolean is_weekend
+    }
+
+    fact_orders {
+        varchar order_id PK
+        bigint customer_sk FK
+        int order_date_sk FK
+        varchar order_status
+        decimal gross_amount
+        decimal discount_amount
+        decimal shipping_fee
+        decimal net_amount
+    }
+
+    fact_order_items {
+        varchar order_item_id PK
+        varchar order_id FK
+        bigint product_sk FK
+        bigint customer_sk FK
+        int order_date_sk FK
+        int quantity
+        decimal unit_price
+        decimal line_discount
+        decimal line_total
+    }
+
+    fact_payments {
+        varchar payment_id PK
+        varchar order_id FK
+        bigint customer_sk FK
+        int payment_date_sk FK
+        varchar payment_method
+        varchar payment_status
+        decimal payment_amount
+    }
+
+
+
+
+
+3. Key Architectural Decisions
+Separating fact_orders and fact_order_items (Grain Protection):
+Order-level measures like shipping_fee cannot live in fact_order_items. If an order has 3 items, repeating 
+shipping_fee on each line item would triple-count shipping revenue during SUM(shipping_fee) aggregations.
+
+Separating fact_payments from fact_orders (1-to-Many Relationship):
+A single order can generate multiple payment records—such as a failed card attempt followed by a successful UPI payment, split payments 
+(Gift Card + Card), or partial refunds.
+
+Storing unit_price in fact_order_items:
+Catalog prices in dim_product fluctuate over time. Capturing unit_price directly on the fact row guarantees exact historical revenue accuracy.
+
+Surrogate Keys & SCD Type 2 on Dimensions:
+Decouples warehouse joins from source-system ID changes and preserves accurate historical attribution when customers relocate or change loyalty tiers.
