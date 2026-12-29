@@ -1,0 +1,33 @@
+A list in Python is a built-in, ordered, and mutable (changeable) collection used to store multiple items in a single variable. You create one using square brackets [].
+
+Key Characteristics
+Ordered: Items stay in the order you add them and are accessed by their index (starting at 0).
+
+Mutable: You can change, add, or remove items after the list is created.
+
+Allows duplicates: The same value can appear more than once.
+
+Mixed data types: A single list can hold integers, strings, floats, booleans, or even other lists.
+
+Common Operations :-
+
+# Creating a list
+fruits = ["apple", "banana", "cherry"]
+
+# Accessing by index (0-based, negative indexes count from the end)
+print(fruits[0])    # "apple"
+print(fruits[-1])   # "cherry"
+
+# Modifying an item
+fruits[1] = "mango" # ["apple", "mango", "cherry"]
+
+# Adding items
+fruits.append("orange")     # Adds to the end
+fruits.insert(1, "kiwi")    # Inserts at index 1
+
+# Removing items
+fruits.remove("cherry")     # Removes by value
+last = fruits.pop()         # Removes and returns the last item
+
+# Slicing (sub-list)
+print(fruits[0:2])          # First two items
