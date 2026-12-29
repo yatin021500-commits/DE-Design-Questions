@@ -1,0 +1,31 @@
+A set in Python is a built-in, unordered collection of unique elements, written with curly 
+braces {} or the set() function.
+
+Key Characteristics
+No duplicates: Automatically removes any repeated values.
+Unordered & unindexed: Items have no guaranteed order, so you cannot access them by index 
+(e.g., my_set[0] raises a TypeError).
+Mutable: You can add or remove elements, though the elements themselves must be immutable
+(like numbers, strings, or tuples—not lists).
+Fast lookups: Checking if an item exists (x in my_set) takes $O(1)$ average time.
+
+# Creating a set (duplicates are automatically dropped)
+nums = {1, 2, 2, 3}        # {1, 2, 3}
+
+# Empty set (MUST use set(), because {} creates an empty dictionary)
+empty = set()
+
+# Adding and removing items
+nums.add(4)                # {1, 2, 3, 4}
+nums.remove(2)             # Removes 2 (raises KeyError if not found)
+nums.discard(99)           # Safe remove (does nothing if not found)
+
+# Fast membership check
+print(3 in nums)           # True
+
+# Built-in math operations
+a = {1, 2, 3}
+b = {3, 4, 5}
+print(a | b)               # Union: {1, 2, 3, 4, 5}
+print(a & b)               # Intersection: {3}
+print(a - b)               # Difference: {1, 2}
