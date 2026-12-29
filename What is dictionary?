@@ -1,0 +1,36 @@
+A dictionary (dict) in Python is a built-in collection that stores data as key-value pairs, written with curly
+braces {}. Instead of looking up items by a numeric index, you look them up by their unique key.
+
+Key CharacteristicsKey-value pairs: 
+Every entry has a key: value format (e.g., "name": "Alice").
+Unique, immutable keys: Keys cannot be duplicated and must be immutable types
+(like strings, numbers, or tuples—not lists).
+Mutable: You can add, update, or remove key-value pairs at any time.
+Fast lookups: Finding a value by its key takes $O(1)$ average time.
+Ordered: Preserves the exact order in which keys were inserted (Python 3.7+).
+
+# Creating a dictionary
+student = {
+    "name": "Alice",
+    "age": 22,
+    "major": "CS"
+}
+
+# Accessing values
+print(student["name"])          # "Alice" (raises KeyError if key doesn't exist)
+print(student.get("gpa", 0.0))  # 0.0 (safe lookup with a default value)
+
+# Adding or updating a pair
+student["gpa"] = 3.8            # Adds a new key
+student["age"] = 23             # Updates an existing key
+
+# Removing a pair
+removed = student.pop("major")  # Removes "major" and returns "CS"
+
+# Checking if a key exists
+if "name" in student:
+    print("Found!")
+
+# Looping through key-value pairs
+for key, value in student.items():
+    print(key, "->", value)
