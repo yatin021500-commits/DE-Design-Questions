@@ -1,0 +1,29 @@
+I would distribute the workload across multiple workers using a distributed engine like Apache Spark
+(though for a simple, one-off filter or aggregation, a beefy single machine with DuckDB or Polars could stream it,
+a distributed cluster is the right production choice for heavy joins, fast SLAs, fault tolerance, and future growth).
+
+1. How I would divide the data:
+
+Leverage Parquet's structure first: Because Parquet is columnar and stores min/max statistics, I would use column 
+pruning (reading only the required columns) and predicate/partition pruning (filtering on partition keys like 
+order_date) so we scan far less than 1 TB.
+
+Split into balanced partitions: Parquet files are splittable. The engine divides the remaining data into evenly 
+sized partitions of roughly 128 MB to 256 MB each (around 4,000–8,000 tasks for 1 TB). The Coordinator (Spark Driver) 
+assigns these partitions across all worker nodes so they run in parallel without overwhelming any single node's RAM.
+
+Prevent skew: If the job includes a JOIN or GROUP BY, I would enable Adaptive Query Execution (AQE) and use 
+Broadcast Joins for small lookup tables to prevent one worker from getting stuck with a skewed partition.
+
+2. How I would handle a worker failure:
+
+Detect & Reschedule: Workers send continuous heartbeats to the Driver. If a worker crashes, its heartbeats stop, 
+and the Driver marks it dead.
+
+Recompute via Lineage: Because the raw 1 TB of Parquet files sits safely in durable cloud storage (like S3, GCS, or 
+ADLS), no source data is lost. Spark uses its DAG Lineage to recompute only the specific partitions that were running
+on the dead worker, reassigning them to healthy workers.
+
+Prevent Corrupted Output: To ensure a dying worker doesn't leave behind half-written files, I would write to an ACID 
+table format (like Delta Lake or Apache Iceberg) or use atomic commit protocols so results are only visible once 
+the entire job succeeds.
