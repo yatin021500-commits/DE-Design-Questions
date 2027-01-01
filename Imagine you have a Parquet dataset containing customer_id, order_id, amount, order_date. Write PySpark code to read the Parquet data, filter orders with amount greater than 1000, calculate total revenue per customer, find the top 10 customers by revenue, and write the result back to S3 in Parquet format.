@@ -1,0 +1,39 @@
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+# 1. Initialize SparkSession
+spark = (
+    SparkSession.builder
+    .appName("Top10CustomersByRevenue")
+    .getOrCreate()
+)
+
+# 2. Read Parquet data
+input_path = "s3a://your-bucket/raw/orders/"
+df = spark.read.parquet(input_path)
+
+filtered_df = df.filter(F.col("amount") > 1000)
+
+#total revenue per customer
+revenue_per_customer_df = (
+    filtered_df
+    .groupBy("customer_id")
+    .agg(F.sum("amount").alias("total_revenue"))
+)
+
+# top 10 customers by revenue
+top_10_customers_df = (
+    revenue_per_customer_df
+    .orderBy(F.col("total_revenue").desc())
+    .limit(10)
+)
+
+(
+    top_10_customers_df
+    .coalesce(1)  # Combines into 1 output file since there are only 10 rows
+    .write
+    .mode("overwrite")
+    .parquet("s3a://your-bucket/curated/top_10_customers/")
+)
+
+
